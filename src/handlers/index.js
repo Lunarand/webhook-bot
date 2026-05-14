@@ -22,8 +22,12 @@ class Handler {
     return this.userState[chatId];
   }
 
-  _setState(chatId, step, data = {}) {
-    this.userState[chatId] = { step, data };
+  _setState(chatId, step, data = null) {
+    const current = this.userState[chatId] || { data: {} };
+    this.userState[chatId] = {
+      step,
+      data: data !== null ? data : current.data
+    };
   }
 
   _clearState(chatId) {
