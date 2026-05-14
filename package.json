@@ -1,0 +1,20 @@
+{
+  "name": "webhook-sender-telegram-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot to manage Discord webhooks and send messages with automation",
+  "main": "src/bot.js",
+  "scripts": {
+    "start": "node src/bot.js",
+    "dev": "node src/bot.js"
+  },
+  "keywords": ["telegram", "bot", "discord", "webhook", "automation"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "node-telegram-bot-api": "^0.64.0",
+    "axios": "^1.6.7"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
