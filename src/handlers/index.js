@@ -184,16 +184,38 @@ class Handler {
       const delay = autoSender.getDelay();
       const state = this._getState(chatId);
       const message = state.data.autoMessage || '';
+      const customName = state.data.autoName || '';
+      const customAvatar = state.data.autoAvatar || '';
       return this.bot.editMessageText(autoSender.getFormattedStatus(), {
         chat_id: chatId,
         message_id: msgId,
-        reply_markup: keyboards.autoSenderKeyboard(running, delay, message).reply_markup
+        reply_markup: keyboards.autoSenderKeyboard(running, delay, message, customName, customAvatar).reply_markup
       });
     }
 
     if (data === 'auto_set_message') {
       this._setState(chatId, 'awaiting_auto_message');
       return this.bot.editMessageText('📝 *Set Auto Message*\n\nEnter the message to send repeatedly:', {
+        chat_id: chatId,
+        message_id: msgId,
+        parse_mode: 'Markdown',
+        reply_markup: keyboards.cancelKeyboard.reply_markup
+      });
+    }
+
+    if (data === 'auto_set_name') {
+      this._setState(chatId, 'awaiting_auto_name');
+      return this.bot.editMessageText('👤 *Set Custom Username*\n\nEnter the name to display on Discord:', {
+        chat_id: chatId,
+        message_id: msgId,
+        parse_mode: 'Markdown',
+        reply_markup: keyboards.cancelKeyboard.reply_markup
+      });
+    }
+
+    if (data === 'auto_set_avatar') {
+      this._setState(chatId, 'awaiting_auto_avatar');
+      return this.bot.editMessageText('🖼️ *Set Avatar URL*\n\nEnter an image URL for the avatar:', {
         chat_id: chatId,
         message_id: msgId,
         parse_mode: 'Markdown',
@@ -211,12 +233,12 @@ class Handler {
         return this.bot.answerCallbackQuery(callbackQuery.id, { text: 'No active webhooks!' });
       }
       
-      const result = autoSender.start(chatId, webhooks, state.data.autoMessage, state.data.delay || 1000);
+      const result = autoSender.start(chatId, webhooks, state.data.autoMessage, state.data.delay || 1000, state.data.autoName, state.data.autoAvatar);
       if (result.success) {
         return this.bot.editMessageText(autoSender.getFormattedStatus(), {
           chat_id: chatId,
           message_id: msgId,
-          reply_markup: keyboards.autoSenderKeyboard(true, result.delay, state.data.autoMessage).reply_markup
+          reply_markup: keyboards.autoSenderKeyboard(true, result.delay, state.data.autoMessage, state.data.autoName, state.data.autoAvatar).reply_markup
         });
       } else {
         return this.bot.answerCallbackQuery(callbackQuery.id, { text: result.error });
@@ -229,7 +251,7 @@ class Handler {
       return this.bot.editMessageText(autoSender.getFormattedStatus(), {
         chat_id: chatId,
         message_id: msgId,
-        reply_markup: keyboards.autoSenderKeyboard(false, 1000, state.data.autoMessage).reply_markup
+        reply_markup: keyboards.autoSenderKeyboard(false, 1000, state.data.autoMessage, state.data.autoName, state.data.autoAvatar).reply_markup
       });
     }
 
@@ -252,7 +274,7 @@ class Handler {
       return this.bot.editMessageText(autoSender.getFormattedStatus(), {
         chat_id: chatId,
         message_id: msgId,
-        reply_markup: keyboards.autoSenderKeyboard(running, delay, state.data.autoMessage).reply_markup
+        reply_markup: keyboards.autoSenderKeyboard(running, delay, state.data.autoMessage, state.data.autoName, state.data.autoAvatar).reply_markup
       });
     }
 
@@ -410,7 +432,28 @@ class Handler {
       const running = autoSender.isRunning();
       const delay = autoSender.getDelay();
       return this.bot.sendMessage(chatId, autoSender.getFormattedStatus(), {
-        reply_markup: keyboards.autoSenderKeyboard(running, delay, text).reply_markup
+        reply_markup: keyboards.autoSenderKeyboard(running, delay, text, state.data.autoName, state.data.autoAvatar).reply_markup
+      });
+    }
+
+    if (state.step === 'awaiting_auto_name') {
+      state.data.autoName = text;
+      const running = autoSender.isRunning();
+      const delay = autoSender.getDelay();
+      return this.bot.sendMessage(chatId, autoSender.getFormattedStatus(), {
+        reply_markup: keyboards.autoSenderKeyboard(running, delay, state.data.autoMessage, text, state.data.autoAvatar).reply_markup
+      });
+    }
+
+    if (state.step === 'awaiting_auto_avatar') {
+      if (!text.startsWith('http')) {
+        return this.bot.sendMessage(chatId, '❌ Invalid URL. Must start with http:// or https://');
+      }
+      state.data.autoAvatar = text;
+      const running = autoSender.isRunning();
+      const delay = autoSender.getDelay();
+      return this.bot.sendMessage(chatId, autoSender.getFormattedStatus(), {
+        reply_markup: keyboards.autoSenderKeyboard(running, delay, state.data.autoMessage, state.data.autoName, text).reply_markup
       });
     }
   }

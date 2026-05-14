@@ -16,12 +16,12 @@ class WebhookService {
     this.callback = cb;
   }
 
-  async sendToWebhook(url, message) {
+  async sendToWebhook(url, message, username = 'Webhook Sender Bot', avatarUrl = 'https://i.imgur.com/AfFp7pu.png') {
     try {
       await axios.post(url, {
         content: message,
-        username: 'Webhook Sender Bot',
-        avatar_url: 'https://i.imgur.com/AfFp7pu.png'
+        username: username,
+        avatar_url: avatarUrl
       }, {
         headers: { 'Content-Type': 'application/json' },
         timeout: 10000

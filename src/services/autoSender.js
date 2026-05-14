@@ -5,6 +5,8 @@ class AutoSender {
   constructor() {
     this.running = false;
     this.message = '';
+    this.customName = '';
+    this.customAvatar = '';
     this.selectedWebhooks = [];
     this.delayMs = 1000;
     this.intervalId = null;
@@ -17,9 +19,9 @@ class AutoSender {
     this.callback = cb;
   }
 
-  start(chatId, webhooks, message, delayMs = 1000) {
+  start(chatId, webhooks, message, delayMs = 1000, customName = '', customAvatar = '') {
     if (this.running) return { success: false, error: 'Already running' };
-    
+
     const activeWebhooks = webhooks.filter(w => w.active);
     if (activeWebhooks.length === 0) {
       return { success: false, error: 'No active webhooks' };
@@ -27,13 +29,13 @@ class AutoSender {
 
     this.running = true;
     this.message = message;
+    this.customName = customName || 'Webhook Sender Bot';
+    this.customAvatar = customAvatar || 'https://i.imgur.com/AfFp7pu.png';
     this.selectedWebhooks = activeWebhooks;
-    this.delayMs = Math.max(10, Math.min(1000, delayMs));
+    this.delayMs = Math.max(5, Math.min(1000, delayMs));
     this.totalSent = 0;
     this.totalFailed = 0;
 
-    const intervalMs = 1000 / (1000 / this.delayMs);
-    
     this.intervalId = setInterval(async () => {
       await this._sendRound();
     }, this.delayMs);
@@ -46,9 +48,9 @@ class AutoSender {
     if (!this.running) return;
 
     const urls = this.selectedWebhooks.map(w => w.url);
-    
+
     for (let i = 0; i < urls.length; i++) {
-      const result = await webhookService.sendToWebhook(urls[i], this.message);
+      const result = await webhookService.sendToWebhook(urls[i], this.message, this.customName, this.customAvatar);
       if (result.success) {
         this.totalSent++;
       } else {
@@ -72,7 +74,7 @@ class AutoSender {
 
   setDelay(delayMs) {
     if (this.running) {
-      this.delayMs = Math.max(10, Math.min(1000, delayMs));
+this.delayMs = Math.max(5, Math.min(1000, delayMs));
       clearInterval(this.intervalId);
       this.intervalId = setInterval(async () => {
         await this._sendRound();

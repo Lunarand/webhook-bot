@@ -83,7 +83,7 @@ function sendOptionKeyboard(webhooks) {
   return { reply_markup: { inline_keyboard: keyboard } };
 }
 
-function autoSenderKeyboard(running, delay = 1000, message = '') {
+function autoSenderKeyboard(running, delay = 1000, message = '', customName = '', customAvatar = '') {
   const keyboard = [];
 
   if (!running) {
@@ -92,9 +92,16 @@ function autoSenderKeyboard(running, delay = 1000, message = '') {
     keyboard.push([{ text: '⏹️ Stop Auto', callback_data: 'auto_stop' }]);
   }
 
-  const msgText = message ? (message.length > 20 ? message.substring(0, 20) + '...' : message) : '📝 Set Message';
+  const msgText = message ? (message.length > 15 ? message.substring(0, 15) + '...' : message) : '📝 Set Message';
   keyboard.push([{ text: msgText, callback_data: 'auto_set_message' }]);
-  keyboard.push([{ text: `⏱️ Delay: ${delay}ms`, callback_data: 'auto_set_delay' }]);
+
+  const nameText = customName ? customName.substring(0, 15) : '👤 Set Name';
+  keyboard.push([{ text: nameText, callback_data: 'auto_set_name' }]);
+
+  const avatarText = customAvatar ? '✅ Avatar Set' : '🖼️ Set Avatar';
+  keyboard.push([{ text: avatarText, callback_data: 'auto_set_avatar' }]);
+
+  keyboard.push([{ text: `⏱️ ${delay}ms`, callback_data: 'auto_set_delay' }]);
   keyboard.push([{ text: '🔙 Back', callback_data: 'back_main' }]);
 
   return { reply_markup: { inline_keyboard: keyboard } };
@@ -126,14 +133,24 @@ function confirmKeyboard(action) {
 }
 
 function autoDelayKeyboard(currentDelay) {
-  const delays = [10, 50, 100, 250, 500, 1000];
+  const delays = [
+    { val: 5, label: '⚡ 5ms (200/s)' },
+    { val: 10, label: '⚡ 10ms (100/s)' },
+    { val: 50, label: '50ms (20/s)' },
+    { val: 100, label: '100ms (10/s)' },
+    { val: 250, label: '250ms (4/s)' },
+    { val: 500, label: '500ms (2/s)' },
+    { val: 1000, label: '1000ms (1/s)' }
+  ];
   const keyboard = [];
   
   for (let i = 0; i < delays.length; i += 2) {
     const row = [];
-    row.push({ text: `${delays[i]}ms`, callback_data: `auto_delay_${delays[i]}` });
-    if (delays[i + 1]) {
-      row.push({ text: `${delays[i + 1]}ms`, callback_data: `auto_delay_${delays[i + 1]}` });
+    const d1 = delays[i];
+    const d2 = delays[i + 1];
+    row.push({ text: d1.label, callback_data: `auto_delay_${d1.val}` });
+    if (d2) {
+      row.push({ text: d2.label, callback_data: `auto_delay_${d2.val}` });
     }
     keyboard.push(row);
   }
