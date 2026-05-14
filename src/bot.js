@@ -13,7 +13,7 @@ const handler = new Handler(bot);
 console.log('🤖 Webhook Sender Bot started...');
 
 bot.on('message', (msg) => {
-  if (msg.text && msg.text.startsWith('/')) {
+  if (msg.text) {
     handler.handleMessage(msg);
   }
 });

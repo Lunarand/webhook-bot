@@ -83,7 +83,7 @@ function sendOptionKeyboard(webhooks) {
   return { reply_markup: { inline_keyboard: keyboard } };
 }
 
-function autoSenderKeyboard(running, delay = 1000) {
+function autoSenderKeyboard(running, delay = 1000, message = '') {
   const keyboard = [];
 
   if (!running) {
@@ -92,6 +92,8 @@ function autoSenderKeyboard(running, delay = 1000) {
     keyboard.push([{ text: '⏹️ Stop Auto', callback_data: 'auto_stop' }]);
   }
 
+  const msgText = message ? (message.length > 20 ? message.substring(0, 20) + '...' : message) : '📝 Set Message';
+  keyboard.push([{ text: msgText, callback_data: 'auto_set_message' }]);
   keyboard.push([{ text: `⏱️ Delay: ${delay}ms`, callback_data: 'auto_set_delay' }]);
   keyboard.push([{ text: '🔙 Back', callback_data: 'back_main' }]);
 
